@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a32">
+<title>Portrait Animator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1222;--panel:#131f38;--muted:#aab6ce;--accent:#637dff;--line:#293957}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#263c70 0,#101a32 42%,var(--bg) 100%);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans Bengali",sans-serif;color:#f5f7ff}
+main{width:min(100%,620px);margin:auto;padding:calc(24px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+header{text-align:center;margin-bottom:24px}header .mark{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#8194ff,#4b58cf);font-size:26px;box-shadow:0 12px 35px #0005}
+h1{font-size:27px;margin:13px 0 5px;letter-spacing:-.5px}header p,.hint{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
+.stage{background:linear-gradient(160deg,#192846,#101a2e);border:1px solid var(--line);border-radius:24px;padding:14px;box-shadow:0 20px 60px #0005}
+.viewer{height:min(62vh,560px);min-height:280px;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#1c2c4a,#111b2e);display:grid;place-items:center;position:relative;perspective:900px}
+#portrait{display:none;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:12px;transform-style:preserve-3d;will-change:transform;box-shadow:0 18px 35px #0008}
+#placeholder{text-align:center;color:#b7c4dc;padding:25px}#placeholder .symbol{font-size:48px;display:block;margin-bottom:12px}
+#blink{position:absolute;left:0;right:0;top:39%;height:9%;opacity:0;pointer-events:none;display:flex;justify-content:space-evenly;filter:blur(1px)}
+#blink span{width:16%;height:100%;background:#b18f7d;border-radius:0 0 50% 50%;transform:scaleY(.04);transform-origin:top}
+#blink.closed{opacity:.9}#blink.closed span{transform:scaleY(1);transition:transform .12s}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+button,.upload{border:0;border-radius:15px;padding:15px 12px;font:600 15px inherit;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.upload{background:#243452;color:#f5f7ff;border:1px solid #405579}
+button{background:linear-gradient(135deg,#7187ff,#4d5fe0);color:white}
+button:disabled{opacity:.4;cursor:not-allowed}input{display:none}
+.status{text-align:center;color:#aebbd2;font-size:12px;margin-top:13px;min-height:18px}
+.note{font-size:12px;color:#8f9db7;line-height:1.6;text-align:center;margin:17px 8px 0}
+footer{text-align:center;color:#7888a7;font-size:11px;margin-top:22px}
+@media(min-width:560px){main{padding-top:36px}.viewer{height:520px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="mark">✦</div><h1>Portrait Animator</h1><p>আপনার ছবিতে 3D মুভমেন্ট ও চোখের পলকের প্রিভিউ</p></header>
+<section class="stage">
+<div class="viewer" id="viewer">
+<div id="placeholder"><span class="symbol">▧</span><strong>একটি ছবি বাছুন</strong><p class="hint">আপনার ডিভাইস থেকে একটি portrait photo নির্বাচন করুন</p></div>
+<img id="portrait" alt="Selected portrait">
+<div id="blink"><span></span><span></span></div>
+</div>
+<div class="controls">
+<label class="upload" for="photo">▣ ছবি বাছুন</label>
+<input id="photo" type="file" accept="image/*">
+<button id="toggle" disabled>▶ চালু</button>
+</div>
+<div class="status" id="status">ছবি নির্বাচন করার অপেক্ষায়</div>
+</section>
+<p class="note">এটি GitHub Pages-এর browser preview। এখানে 3D-style movement ও simulated blink দেখানো হয়; native iOS app-এর Vision face/eye landmark detection এই web preview-তে নেই। ছবিটি আপনার ব্রাউজারেই থাকে এবং কোথাও আপলোড করা হয় না।</p>
+<footer>Portrait Animator · Browser Preview</footer>
+</main>
+<script>
+const picker=document.getElementById('photo'),img=document.getElementById('portrait'),placeholder=document.getElementById('placeholder'),btn=document.getElementById('toggle'),status=document.getElementById('status'),blink=document.getElementById('blink');
+let playing=false,timer=null,step=0,blinkTimer=null;
+const poses=[[-20,0],[0,0],[20,0],[0,0],[0,-12],[0,0],[0,12],[0,0]];
+function pose(){if(!playing)return;const [yaw,pitch]=poses[step%poses.length];img.style.transform=`rotateY(${yaw}deg) rotateX(${pitch}deg) translate(${yaw*.5}px,${-pitch*.5}px)`;step++;if(step%4===0){blink.classList.add('closed');setTimeout(()=>blink.classList.remove('closed'),260)}}
+function stop(){playing=false;clearInterval(timer);clearTimeout(blinkTimer);timer=null;img.style.transform='rotateY(0) rotateX(0)';btn.textContent='▶ চালু';status.textContent='অ্যানিমেশন বন্ধ'}
+function start(){if(!img.src)return;playing=true;btn.textContent='Ⅱ বন্ধ';status.textContent='অ্যানিমেশন চলছে';pose();timer=setInterval(pose,1900)}
+picker.addEventListener('change',()=>{const file=picker.files&&picker.files[0];if(!file)return;stop();const url=URL.createObjectURL(file);img.onload=()=>{placeholder.style.display='none';img.style.display='block';btn.disabled=false;status.textContent='ছবি প্রস্তুত — চালু চাপুন'};img.src=url;});
+btn.addEventListener('click',()=>playing?stop():start());
+</script>
+</body>
+</html>
