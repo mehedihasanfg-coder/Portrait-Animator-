@@ -200,8 +200,18 @@ struct ContentView: View {
                         .multilineTextAlignment(.center).padding(.horizontal)
                 }
             } else {
-                ContentUnavailableView("একটি ছবি বাছুন", systemImage: "photo.badge.plus",
-                    description: Text("আপনার Photos থেকে একটি মুখের ছবি নির্বাচন করুন"))
+                VStack(spacing: 12) {
+                    Image(systemName: "photo.badge.plus")
+                        .font(.system(size: 46, weight: .light))
+                        .foregroundStyle(.secondary)
+                    Text("একটি ছবি বাছুন")
+                        .font(.headline)
+                    Text("আপনার Photos থেকে একটি মুখের ছবি নির্বাচন করুন")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(28)
             }
             if isAnalyzing { ProgressView("মুখ শনাক্ত করা হচ্ছে…").tint(.cyan) }
             Spacer(minLength: 8)
